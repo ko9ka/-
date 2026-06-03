@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* Стильный градиентный розовый фон */
+        body {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Красивая неоновая розовая карточка */
+        .auth-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 35px;
+            box-shadow: 0 15px 35px rgba(255, 20, 147, 0.25);
+            width: 100%;
+            max-width: 380px;
+            box-sizing: border-box;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .auth-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Иконка-эмодзи */
+        .auth-card .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+            animation: heartBeat 2s infinite;
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .auth-card h2 {
+            margin: 0 0 25px 0;
+            color: #333;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* Красивые розовые поля ввода */
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #FFE4E1;
+            background-color: #FFF0F5;
+            border-radius: 12px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .input-group input:focus {
+            border-color: #FF1493;
+            background-color: #FFF;
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.15);
+        }
+
+        /* Главная кнопка "Войти" */
+        .btn-pink {
+            width: 100%;
+            background: #FF1493;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.3);
+            margin-bottom: 12px;
+        }
+
+        .btn-pink:hover {
+            background: #D11177;
+            box-shadow: 0 7px 20px rgba(255, 20, 147, 0.45);
+        }
+
+        /* Кнопка регистрации */
+        .btn-sub {
+            width: 100%;
+            background: none;
+            color: #FF1493;
+            border: 2px solid #FF1493;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-sub:hover {
+            background: #FFF0F5;
+        }
+
+        /* Линия-разделитель ИЛИ */
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #FFB6C1;
+            font-size: 13px;
+            margin: 25px 0;
+            font-weight: 600;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 2px solid #FFE4E1;
+        }
+
+        .divider:not(:empty)::before { margin-right: .8em; }
+        .divider:not(:empty)::after { margin-left: .8em; }
+
+        /* Стильная кнопка Google */
+        .btn-google {
+            width: 100%;
+            background: white;
+            color: #555;
+            border: 2px solid #FFE4E1;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-google:hover {
+            background: #FFF5F7;
+            border-color: #FFB6C1;
+            color: #333;
+        }
+
+        .btn-google img {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div class="icon">💖</div>
+        <h2>Вход в систему</h2>
+        
+        <div class="input-group">
+            <input type="email" id="email" placeholder="Ваш Email">
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" placeholder="Пароль (от 6 символов)">
+        </div>
+
+        <button class="btn-pink" onclick="signIn()">Войти</button>
+        <button class="btn-sub" onclick="signUp()">Создать аккаунт</button>
+
+        <div class="divider">ИЛИ</div>
+
+        <button class="btn-google" onclick="signInWithGoogle()">
+            <img src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/web-24dp/logo_googleg_color_24dp.png" alt="Google">
+            Войти через Google
+        </button>
+    </div>
+
+    <script>
+        // Твоя реальная база данных, которую мы увидели на скриншоте
+        const SUPABASE_URL = "https://aivhvlyfkgclvayfsjmw.supabase.co"; 
+        
+       const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpdmh2bHlma2djbHZheWZzam13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MTM0ODYsImV4cCI6MjA5NTk4OTQ4Nn0.qaPI2WrCxzW3ByZV4Hg5a_qfD25fr8DOUM8xiDGdQLo"; 
+        
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // 1. Обычная регистрация по почте
+        async function signUp() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if(!email || !password) { alert("Заполни все поля, милая!"); return; }
+
+            const { data, error } = await _supabase.auth.signUp({ email, password });
+            if (error) alert("Ошибка: " + error.message);
+            else alert("Успешно! Проверь почту для подтверждения регистрации.");
+        }
+
+        // 2. Обычный вход по почте
+        async function signIn() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if(!email || !password) { alert("Заполни все поля!"); return; }
+
+            const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
+            if (error) alert("Ошибка: " + error.message);
+            else alert("Ура, ты вошла в систему! 🎉");
+        }
+
+        // 3. Вход через Google (Ссылка на Гитхаб определится САМА автоматически)
+        async function signInWithGoogle() {
+            const { data, error } = await _supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    // Браузер сам возьмет адрес твоего гитхаба, где запущен этот код!
+                    redirectTo: window.location.origin + window.location.pathname
+                }
+            });
+            if (error) alert("Ошибка Google: " + error.message);
+        }
+
+        // Автоматическая проверка: если юзер зашел через Google
+        async function checkSession() {
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (user) {
+                alert("Успешный вход через Google! Привет, " + user.email);
+            }
+        }
+        checkSession();
+    </script>
+</body>
+</html>
